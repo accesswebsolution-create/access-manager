@@ -1,0 +1,154 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src https://caolxtnnfulnuvrhndzv.supabase.co;form-action 'none';base-uri 'none'">
+<title>Access Business Manager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:#102e39;font:15px system-ui}main{margin:auto;width:min(1080px,93%)}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:20px 0;border-bottom:1px solid #ccd9dd}b{letter-spacing:-.4px}i{background:#086c62;padding:6px 10px;color:white;border-radius:9px;margin-right:8px}button,input,select{font:inherit;border:1px solid #ccd9dd;border-radius:9px;padding:11px;background:white;color:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{border-color:#068775}button:disabled{opacity:.5}.primary{background:#087467;color:white;border:0}section,article,dialog{background:white;border:1px solid #dce4e5;border-radius:18px;padding:22px;margin:16px 0;overflow:auto}dialog,#login{width:min(440px,100%);margin:auto}dialog::backdrop{background:#092a3abb}#login{margin:9vh auto;padding:32px;border-top:5px solid #088873}form{display:grid;gap:15px}label{display:grid;gap:6px;color:#45616b;font-size:14px}input,select{font-size:16px}h1{font-size:27px;margin:16px 0}h2{font-size:18px;margin:0 0 15px}p,small{color:#55717a;line-height:1.65}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article{margin:16px 0 0}article:last-child{background:#103844;color:white}strong{display:block;font-size:clamp(19px,3vw,34px);margin-top:8px;letter-spacing:-1px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:12px 7px;border-bottom:1px solid #edf1f2}th{color:#56717a;font-size:13px}td:first-child,th:first-child{text-align:left}.bar{display:flex;align-items:center;gap:10px;margin:9px 0}.bar span{width:94px;font-size:13px}.bar em{height:12px;border-radius:4px}output{color:#a53425;display:block;margin:10px 0}.tag{color:#99611b;background:#fff0cd;padding:6px 10px;border-radius:6px} [hidden]{display:none!important}
+@media(max-width:650px){.cards{grid-template-columns:1fr 1fr;gap:8px}article:last-child{grid-column:1/-1;margin-top:0}section,article{padding:13px}header{font-size:13px}.row{gap:7px}td,th{padding:10px 3px;font-size:12px}button{font-size:13px}#login{padding:22px}}
+@media print{button,select,input,dialog,output{display:none!important}body{background:white}main{width:100%}section{overflow:visible}article:last-child{color:black}tr{break-inside:avoid}}
+.txn{padding:16px 0;border-top:1px solid #dae6e6;overflow-wrap:anywhere;break-inside:avoid}.txn button{min-width:76px;color:#086c62}.txn button:last-child,#err{color:#ac3022}.txn small{display:block;margin:5px 0}.txn .row{justify-content:flex-end}dialog{max-height:90dvh}#entry{grid-template-columns:minmax(0,1fr)}#entry label>*{width:100%}</style>
+<main><header><b><i>A</i>Access Business Manager</b><div><button id="lang">English</button> <button id="logout" hidden></button></div></header>
+<output id="msg"></output>
+<section id="login"><h1 data-t="店舗管理|Restaurant dashboard"></h1><p data-t="登録済みの店舗アカウントでログインしてください。|Sign in with your restaurant account."></p>
+<form id="auth"><label><span data-t="メールアドレス|Email address"></span><input id="email" type=email autocomplete=username required></label><label><span data-t="パスワード|Password"></span><input id="pw" autocomplete=current-password type=password required></label><output hidden role="status" style="color:#973520;line-height:1.5" id="feedback"></output><button type="button" id="signIn" class="primary" data-t="ログイン|Sign in"></button><button type=button id="demo" data-t="サンプルを試す|Explore demo"></button></form></section>
+<div id="dash" hidden><div class="row"><h1 id="title"></h1><span class="tag" id="flag"></span></div>
+<div class="row"><select id="branch"></select><select id="period"><option data-t="月別|Month" value="month"></option><option data-t="日別|Day" value="day"></option></select><input type="month" id="month"><input type="date" id="day" hidden><button id="reload" data-t="更新|Refresh"></button><button class="primary" id="add" data-t="＋ 入力|+ Add entry"></button></div>
+<p id="range"></p><div id="report"></div>
+<div class="row"><button id="print" data-t="印刷|Print report"></button><button id="csv" data-t="CSV出力|Export CSV"></button></div><p data-t="差引額は入力された売上から経費を引いた金額です。|Balance is recorded sales minus recorded expenses."></p></div>
+<dialog id="modal"><form id="entry"><h2 data-t="売上・経費の入力|Record a transaction"></h2><div id="mode"></div><label><span data-t="店舗|Branch"></span><select id="shop" required></select></label><label><span data-t="日付|Date"></span><input id="date" type=date required></label><label><span data-t="種類|Type"></span><select id="kind"><option value="sale" data-t="売上|Sales"></option><option value="expense" data-t="経費|Expenses"></option></select></label><label><span data-t="分類|Category"></span><select id="cat" required></select></label><label><span data-t="金額（円）|Amount (¥)"></span><input type=number min=1 max=999999999999 required id="amount" placeholder="¥"></label><label><span data-t="メモ|Note"></span><input id="note" maxlength=300></label><output id="err" role="alert"></output><button id="submit" class="primary" data-t="保存|Save"></button><button type=button id="cancel" data-t="キャンセル|Cancel"></button></form></dialog></main>
+<script>
+const $=id=>document.getElementById(id),url='https://caolxtnnfulnuvrhndzv.supabase.co',apikey='sb_publishable_QGKzKTvatLhyIonJqLw7BQ_hLq5pX0E'
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date()),yen=n=>'¥'+n.toLocaleString('en-US'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let en=false,token='',demo=false,shops=[],data=[],sample=[],rev=0,loaded=false
+const t=s=>s.split('|')[+en]??s, cats={sale:['現金|Cash','カード|Card','QR決済|QR payment','Uber Eats','出前館|Demae-can','ロケットナウ|Rocket Now','その他売上|Other sales'],expense:['食材費|Ingredients','人件費|Payroll','家賃|Rent','電気代|Electricity','ガス代|Gas','水道代|Water','手数料|Fees','その他経費|Other expenses']}
+const name=s=>en?s:({Tokyo:'東京',Chiba:'千葉',Saitama:'埼玉',Yokohama:'横浜'}[s]||s)
+$('day').value=today;$('month').value=today.slice(0,7)
+function options(id,pairs){let el=$(id),v=el.value;el.replaceChildren(...pairs.map(([k,l])=>new Option(l,k)));if(pairs.some(p=>p[0]===v))el.value=v}
+function categories(){options('cat',cats[$('kind').value].map(c=>[c.split('|')[1]||c,t(c)]))}
+function translate(){
+document.documentElement.lang=en?'en':'ja';$('lang').textContent=en?'日本語':'English';$('logout').textContent=t('終了|Sign out');$('note').placeholder=t('メモ（任意）|Optional note')
+document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));categories()
+let list=shops.map(s=>[s.id,name(s.name)]);options('branch',[['',t('全店舗|All branches')],...list]);options('shop',list)
+$('title').textContent=shops[0]?.companies?.name||'';$('mode').textContent=$('flag').textContent=demo?t('デモ・保存なし|Demo · temporary'):t('本番データ|Live records')
+if(loaded)render()
+}
+$('lang').onclick=()=>{en=!en;translate()};$('kind').onchange=categories;translate()
+async function api(path,body,session=token,method=body?"POST":"GET"){
+let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000)
+try{
+let res=await fetch(url+path,{signal:ctrl.signal,method,headers:{...(method==='PATCH'||method==='DELETE'?{Prefer:'return=representation'}:{}),apikey,'Content-Type':'application/json',...(session?{Authorization:'Bearer '+session}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'})
+if(!res.ok){let err=await res.json().catch(()=>({}));throw Error(err.error_code||String(res.status))}
+return res.status===201||res.status===204?null:await res.json()
+}finally{clearTimeout(timer)}}
+function start(){
+$('login').hidden=true;$('dash').hidden=$('logout').hidden=false;$('msg').value='';$('pw').value='';$('branch').value='';translate();load()}
+const button=$('signIn'),feedback=$('feedback')
+function notice(message){
+feedback.dataset.t=message;feedback.textContent=t(message);feedback.hidden=!message
+if(message)feedback.scrollIntoView({block:'nearest'})
+}
+$('auth').onsubmit=e=>{e.preventDefault();signIn()}
+$('pw').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();signIn()}}
+button.onclick=signIn
+async function signIn(){
+if(button.disabled||!$('auth').reportValidity())return
+notice('');button.disabled=$('demo').disabled=$('lang').disabled=true
+button.textContent=t('ログイン中…|Signing in…')
+try{
+const a=await api('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('pw').value},'')
+if(!a.access_token)throw Error('auth')
+token=a.access_token
+button.textContent=t('店舗を確認中…|Checking branches…')
+shops=await api('/rest/v1/restaurants?select=id,name,companies(name)&order=name')
+if(!shops.length)throw Error('empty')
+demo=false;start()
+}catch(x){
+const errors={
+invalid_credentials:'メールアドレスまたはパスワードをご確認ください。|Check your email and password.',
+email_not_confirmed:'メールの確認リンクを開いてください。|Confirm your email using the link in your inbox.',
+empty:'ログイン成功。店舗が割り当てられていません。|Signed in, but no branches are assigned.',
+429:'しばらく待ってから再試行してください。|Too many attempts. Try again later.'}
+notice(x.name==='AbortError'?'接続がタイムアウトしました。再試行してください。|Connection timed out. Please retry.':x instanceof TypeError?'接続できません。通信環境を確認し、Chromeで直接開いてください。|Cannot connect. Check your internet and open the file directly in Chrome.':errors[x.message]||(token?'ログイン成功。店舗情報を取得できません。|Signed in, but could not load branches.':'ログインできませんでした。|Sign-in failed.'))
+token=''
+}finally{button.disabled=$('demo').disabled=$('lang').disabled=false;button.textContent=t(button.dataset.t)}
+}
+$('demo').onclick=()=>{demo=true;sample=[];shops=['Tokyo','Chiba','Saitama','Yokohama'].map((name,i)=>({id:String(i),name,companies:{name:'ABC Restaurant'}}))
+shops.forEach((s,i)=>['sale','expense'].forEach((entry_type,j)=>sample.push({entry_type,entry_date:today,restaurant_id:s.id,amount:1000*[[120,95,110,150],[70,60,65,90]][j][i],category:j?'Other expenses':'Cash'})));start()}
+$('logout').onclick=async()=>{let old=token;rev++;token='';if(old)fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+old},keepalive:true}).catch(()=>{});demo=loaded=false;shops=[];sample=[];data=[];$('report').replaceChildren();$('range').textContent='';$('msg').value='';$('auth').reset();$('dash').hidden=$('logout').hidden=true;$('login').hidden=false;notice('');translate();$('email').focus()}
+const period=()=>$($('period').value).value
+async function load(){
+let n=++rev,p=period();loaded=false;data=[];$('report').innerHTML='';$('range').textContent='';$('csv').disabled=$('print').disabled=true;$('msg').value='';if(!p)return
+$('msg').value=t('読込中…|Loading…')
+try{let rows=[]
+if(demo)rows=sample.filter(r=>r.entry_date.startsWith(p))
+else{let start=p.length===7?p+'-01':p,end=new Date(start+'T00:00:00Z');if(p.length===7)end.setUTCMonth(end.getUTCMonth()+1);else end.setUTCDate(end.getUTCDate()+1)
+while(true){let part=await api('/rest/v1/financial_entries?select=id,entry_date,restaurant_id,entry_type,category,amount,notes&entry_date=gte.'+start+'&entry_date=lt.'+end.toISOString().slice(0,10)+'&order=entry_date.desc,id&limit=500&offset='+rows.length);if(n!==rev)return;if(!part.length)break;rows.push(...part)}}
+if(n===rev){data=rows;loaded=true;$('msg').value='';$('csv').disabled=$('print').disabled=false;render()}}
+catch{if(n===rev)$('msg').value=t('読込失敗。再ログインしてください。|Could not load data. Sign in again.')}}
+function table(head,rows){return '<table><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table>'}
+let exportRows=[]
+function render(){
+let list=shops.filter(s=>!$('branch').value||$('branch').value===s.id),rows=data.filter(r=>list.some(s=>s.id===r.restaurant_id))
+let labels=[t('売上|Sales'),t('経費|Expenses'),t('差引額|Balance')]
+let sum=a=>{let x=0,y=0;for(let r of a)if(r.entry_type==='sale')x+=r.amount;else y+=r.amount;return [x,y,x-y]}
+let totals=sum(rows),vals=list.map(s=>[name(s.name),...sum(rows.filter(r=>r.restaurant_id===s.id))]),max=Math.max(1,...vals.flatMap(v=>v.slice(1,3)))
+$('range').textContent=period()+' · '+$('branch').selectedOptions[0].text+' · '+rows.length+t(' 件| entries')
+exportRows=[[t('日付|Date'),t('店舗|Branch'),t('分類|Category'),...labels.slice(0,2),t('メモ|Note')],...rows.map(r=>[r.entry_date,name(list.find(s=>s.id===r.restaurant_id).name),t(cats[r.entry_type].find(c=>c.split('|').includes(r.category))||r.category),r.entry_type==='sale'?r.amount:'',r.entry_type==='expense'?r.amount:'',r.notes||''])]
+$('report').innerHTML='<div class="cards">'+totals.map((v,i)=>'<article>'+labels[i]+'<strong>'+yen(v)+'</strong></article>').join('')+'</div><section><h2>'+t('店舗別集計|Branch summary')+'</h2><small>🟢 '+labels[0]+'　🟠 '+labels[1]+'</small>'+vals.map(v=>'<div class="bar"><span>'+esc(v[0])+'</span><div style="flex:1">'+[1,2].map(i=>'<em style="display:block;margin:3px;width:'+v[i]*100/max+'%;background:'+(i===1?'#078575':'#eda45e')+'"></em>').join('')+'</div></div>').join('')+table([t('店舗|Branch'),...labels],vals.map(([k,...v])=>[k,...v.map(yen)]))+'</section><section><h2>'+t('明細|Transactions')+'</h2>'+(rows.length?rows.map((r,i)=>{
+let [date,shop,cat,,,note]=exportRows[i+1]
+return '<div class="txn"><b>'+esc(date+' · '+shop)+'</b><small>'+esc((r.entry_type==='sale'?labels[0]:labels[1])+' · '+cat)+'</small><b>'+yen(r.amount)+'</b><small>'+esc(note)+'</small><div class="row"><button data-edit="'+i+'">'+t('編集|Edit')+'</button><button data-remove="'+i+'">'+t('削除|Delete')+'</button></div></div>'
+}).join(''):t('この期間の入力はありません|No entries in this period'))+'</section>'
+$('report').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEntry(rows[b.dataset.edit]))
+$('report').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeEntry(rows[b.dataset.remove],b))
+
+}
+$('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+exportRows.map(r=>r.map(v=>'"'+String(v).replace(/^[\s]*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.download='Access-'+period()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('print').onclick=()=>window.print();$('branch').onchange=()=>{if(loaded)render()};$('reload').onclick=$('day').onchange=$('month').onchange=load
+$('period').onchange=()=>{$('month').hidden=$('period').value==='day';$('day').hidden=!$('month').hidden;load()}
+$('cancel').onclick=()=>$('modal').close()
+let editing=null,busy=false
+function openEntry(r){
+if(busy)return
+editing=r
+$('entry').reset()
+document.querySelector('#entry h2').textContent=r?t('明細を編集|Edit transaction'):t('売上・経費の入力|Record a transaction')
+$('shop').value=r?.restaurant_id||$('branch').value||shops[0].id
+$('date').value=r?.entry_date||($('period').value==='day'?period():today)
+$('kind').value=r?.entry_type||'sale'
+categories()
+if(r){
+if(!Array.from($('cat').options).some(o=>o.value===r.category))$('cat').add(new Option(r.category,r.category))
+$('cat').value=r.category;$('amount').value=r.amount;$('note').value=r.notes||''
+}
+$('err').value='';$('modal').showModal()
+}
+$('add').onclick=()=>openEntry(null)
+async function change(r,row){
+if(demo){
+let i=sample.indexOf(r)
+if(i<0)throw Error('missing')
+if(row)sample[i]=row;else sample.splice(i,1)
+return
+}
+if(!r.id)throw Error('missing')
+let result=await api('/rest/v1/financial_entries?id=eq.'+encodeURIComponent(r.id)+'&restaurant_id=eq.'+encodeURIComponent(r.restaurant_id)+'&select=id',row,token,row?'PATCH':'DELETE')
+if(result?.length!==1||result[0].id!==r.id)throw Error('missing')
+}
+async function removeEntry(r,b){
+if(busy)return
+let shop=shops.find(s=>s.id===r.restaurant_id)
+if(!confirm([$('mode').textContent,name(shop.name),r.entry_date,(r.entry_type==='sale'?t('売上|Sales'):t('経費|Expenses'))+' · '+r.category+' · '+yen(r.amount),r.notes,t('削除しますか？元に戻せません。|Delete this transaction permanently?')].filter(Boolean).join('\n')))return
+busy=b.disabled=$('logout').disabled=true
+try{await change(r);await load()}
+catch{alert(t('削除を確認できません。明細を更新し、権限をご確認ください。|Deletion unconfirmed. Refresh and check owner permissions.'))}
+finally{busy=b.disabled=$('logout').disabled=false}
+}
+$('entry').onsubmit=async e=>{e.preventDefault();if($('submit').disabled)return
+let row={restaurant_id:$('shop').value,entry_date:$('date').value,entry_type:$('kind').value,amount:Number($('amount').value),category:$('cat').value,notes:$('note').value}
+if(!demo&&!confirm($('shop').selectedOptions[0].text+' · '+row.entry_date+' · '+$('kind').selectedOptions[0].text+' · '+yen(row.amount)+'\n'+t('保存しますか？|Save transaction?')))return
+$('submit').disabled=$('cancel').disabled=true
+try{if(editing)await change(editing,row);else if(demo)sample.unshift(row);else await api('/rest/v1/financial_entries',row)
+$('modal').close();$('month').value=row.entry_date.slice(0,7);$('day').value=row.entry_date;if($('branch').value)$('branch').value=row.restaurant_id;await load()}
+catch{$('err').value=t('保存を確認できません。再入力前に明細を更新してください。|Save unconfirmed. Refresh transactions before retrying.')}
+finally{$('submit').disabled=$('cancel').disabled=false}}
+$('modal').oncancel=e=>{if($('submit').disabled)e.preventDefault()}
+</script></html>
